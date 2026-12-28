@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "quick-snap-chat",
+  "displayName": "Quick Snap Chat",
+  "version": "1.0.0",
+  "description": "Hold both Alt (Windows) or both Option (macOS) keys to capture the active window, open a new chat, and attach the screenshot.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "supercai0125",
+    "url": "https://github.com/supercai0125"
+  },
+  "homepage": "https://github.com/supercai0125/quick-snap-chat",
+  "repository": "https://github.com/supercai0125/quick-snap-chat",
+  "license": "MIT",
+  "keywords": [
+    "screenshot",
+    "hotkey",
+    "capture",
+    "clipboard",
+    "codex"
+  ],
+  "suggestedPrompts": [
+    "截取当前活动窗口并帮我分析画面内容",
+    "查看最近一次快捷键截取的图片",
+    "修改双键长按截图的触发时长或切换全屏/活动窗口模式"
+  ]
+}

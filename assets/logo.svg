@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="28" y1="28" x2="228" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="72" y1="68" x2="184" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+  </defs>
+  <!-- 10% margin baked in (26px inset on 256x256 canvas) -->
+  <rect x="26" y="26" width="204" height="204" rx="46" fill="url(#bgGrad)"/>
+  <!-- Viewfinder corners -->
+  <path d="M64 90V72C64 67.5817 67.5817 64 72 64H90" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <path d="M166 64H184C188.418 64 192 67.5817 192 72V90" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <path d="M64 150V168C64 172.418 67.5817 176 72 176H90" stroke="white" stroke-width="10" stroke-linecap="round"/>
+  <!-- Chat bubble + shutter lens center -->
+  <circle cx="128" cy="120" r="28" stroke="url(#accentGrad)" stroke-width="10"/>
+  <circle cx="128" cy="120" r="10" fill="white"/>
+  <!-- Plus badge (New Chat) bottom-right -->
+  <circle cx="176" cy="168" r="26" fill="#10B981" stroke="white" stroke-width="6"/>
+  <path d="M176 157V179M165 168H187" stroke="white" stroke-width="7" stroke-linecap="round"/>
+  <!-- Dual Option/Alt key bars at bottom -->
+  <rect x="76" y="196" width="38" height="10" rx="5" fill="white" fill-opacity="0.9"/>
+  <rect x="142" y="196" width="38" height="10" rx="5" fill="white" fill-opacity="0.9"/>
+</svg>
