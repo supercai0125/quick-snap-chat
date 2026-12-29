@@ -10,6 +10,7 @@ struct DaemonConfig: Decodable {
     var playSound: Bool?
     var saveHistory: Bool?
     var focusInputBeforePaste: Bool?
+    var debugModifiers: Bool?
 }
 
 struct EffectiveConfig {
@@ -19,6 +20,7 @@ struct EffectiveConfig {
     var playSound: Bool = true
     var saveHistory: Bool = true
     var focusInputBeforePaste: Bool = true
+    var debugModifiers: Bool = false
 }
 
 let args = CommandLine.arguments
@@ -34,29 +36,41 @@ func loadConfig() -> EffectiveConfig {
           let raw = try? JSONDecoder().decode(DaemonConfig.self, from: data) else {
         return eff
     }
-    if let h = raw.holdMs { eff.holdMs = max(120, h) }
+    if let h = raw.holdMs { eff.holdMs = max(20, h) }
     if let m = raw.captureMode, !m.isEmpty { eff.captureMode = m }
     if let p = raw.pasteDelayMs { eff.pasteDelayMs = max(100, p) }
     if let s = raw.playSound { eff.playSound = s }
     if let sh = raw.saveHistory { eff.saveHistory = sh }
     if let f = raw.focusInputBeforePaste { eff.focusInputBeforePaste = f }
+    if let d = raw.debugModifiers { eff.debugModifiers = d }
     return eff
 }
 
-// macOS Virtual Keycodes
-let kVK_LeftOption: CGKeyCode = 58   // 0x3A
-let kVK_RightOption: CGKeyCode = 61  // 0x3D
+// macOS Virtual Keycodes & device-dependent Command masks (IOKit/hidsystem/IOLLEvent.h)
+let kVK_LeftCommand: CGKeyCode = 55  // 0x37
+let kVK_RightCommand: CGKeyCode = 54 // 0x36
+let kNX_DeviceLCmdMask: UInt64 = 0x00000008
+let kNX_DeviceRCmdMask: UInt64 = 0x00000010
 let kVK_ANSI_N: CGKeyCode = 45       // 0x2D
 let kVK_ANSI_L: CGKeyCode = 37       // 0x25
 let kVK_ANSI_V: CGKeyCode = 9        // 0x09
 
 func isKeyDown(_ key: CGKeyCode) -> Bool {
-    return CGEventSource.keyState(.combinedSessionState, key: key)
+    return CGEventSource.keyState(.hidSystemState, key: key)
+        || CGEventSource.keyState(.combinedSessionState, key: key)
+}
+
+func commandKeysDown() -> (left: Bool, right: Bool) {
+    let flags = CGEventSource.flagsState(.hidSystemState).rawValue
+        | CGEventSource.flagsState(.combinedSessionState).rawValue
+    let left = isKeyDown(kVK_LeftCommand) || ((flags & kNX_DeviceLCmdMask) != 0)
+    let right = isKeyDown(kVK_RightCommand) || ((flags & kNX_DeviceRCmdMask) != 0)
+    return (left, right)
 }
 
 func hasDisqualifyingModifiers() -> Bool {
     let flags = CGEventSource.flagsState(.combinedSessionState)
-    let forbidden: CGEventFlags = [.maskCommand, .maskControl, .maskShift]
+    let forbidden: CGEventFlags = [.maskAlternate, .maskControl, .maskShift]
     if !flags.intersection(forbidden).isEmpty {
         return true
     }
@@ -155,6 +169,7 @@ func postCommandShortcut(_ keyCode: CGKeyCode) {
 
 func findAntigravityApp() -> NSRunningApplication? {
     for app in NSWorkspace.shared.runningApplications {
+        guard app.activationPolicy == .regular else { continue }
         let name = app.localizedName?.lowercased() ?? ""
         let bundle = app.bundleIdentifier?.lowercased() ?? ""
         if name == "antigravity" || name == "google antigravity" || bundle.contains("antigravity") {
@@ -162,6 +177,38 @@ func findAntigravityApp() -> NSRunningApplication? {
         }
     }
     return nil
+}
+
+func isFrontmostPid(_ pid: pid_t) -> Bool {
+    RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+    if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid {
+        return true
+    }
+    if let infoList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] {
+        for entry in infoList {
+            guard let layer = entry[kCGWindowLayer as String] as? Int, layer == 0,
+                  let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat],
+                  let w = bounds["Width"], let h = bounds["Height"], w > 40 && h > 40,
+                  let ownerPid = entry[kCGWindowOwnerPID as String] as? pid_t else { continue }
+            return ownerPid == pid
+        }
+    }
+    return false
+}
+
+func activateAppReliably(_ app: NSRunningApplication) {
+    let proc = Process()
+    proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+    if let bundleId = app.bundleIdentifier, !bundleId.isEmpty {
+        proc.arguments = ["-b", bundleId]
+    } else if let url = app.bundleURL {
+        proc.arguments = [url.path]
+    } else {
+        proc.arguments = ["-a", app.localizedName ?? "Antigravity"]
+    }
+    try? proc.run()
+    proc.waitUntilExit()
+    app.activate()
 }
 
 func sendToNewAntigravityChat(cfg: EffectiveConfig) -> Bool {
@@ -175,17 +222,17 @@ func sendToNewAntigravityChat(cfg: EffectiveConfig) -> Bool {
         return false
     }
 
-    agyApp.activate(options: [.activateIgnoringOtherApps])
+    activateAppReliably(agyApp)
 
-    let deadline = Date().addingTimeInterval(1.0)
+    let deadline = Date().addingTimeInterval(2.0)
     while Date() < deadline {
-        if NSWorkspace.shared.frontmostApplication?.processIdentifier == agyApp.processIdentifier {
+        if isFrontmostPid(agyApp.processIdentifier) {
             break
         }
         usleep(25_000)
     }
 
-    guard NSWorkspace.shared.frontmostApplication?.processIdentifier == agyApp.processIdentifier else {
+    guard isFrontmostPid(agyApp.processIdentifier) else {
         fputs("Could not bring Antigravity to front; screenshot remains in clipboard.\n", stderr)
         return false
     }
@@ -194,7 +241,7 @@ func sendToNewAntigravityChat(cfg: EffectiveConfig) -> Bool {
     postCommandShortcut(kVK_ANSI_N) // Cmd+N -> New conversation
     usleep(UInt32(cfg.pasteDelayMs * 1000))
 
-    guard NSWorkspace.shared.frontmostApplication?.processIdentifier == agyApp.processIdentifier else {
+    guard isFrontmostPid(agyApp.processIdentifier) else {
         return false
     }
 
@@ -219,71 +266,131 @@ if captureNow {
     exit(res.ok ? 0 : 1)
 }
 
-print("READY: macOS Left-Option + Right-Option listener active.")
-
 enum HoldState {
     case idle
-    case holding(Date)
+    case holding
     case waitRelease
 }
 
 var state: HoldState = .idle
+var pendingTrigger: DispatchWorkItem?
+var eventTapRef: CFMachPort?
+let captureQueue = DispatchQueue(label: "quick-snap-chat.capture")
 
-while true {
-    usleep(25_000) // 25ms poll
-    let lOpt = isKeyDown(kVK_LeftOption)
-    let rOpt = isKeyDown(kVK_RightOption)
+func triggerCaptureAndPaste(cfg: EffectiveConfig) {
+    captureQueue.async {
+        let cap = captureScreen(cfg: cfg)
+        guard cap.ok else { return }
+        if cfg.playSound {
+            DispatchQueue.main.async {
+                NSSound(named: NSSound.Name("Tink"))?.play()
+            }
+        }
+        print("CAPTURED: app=\"\(cap.ownerName)\" file=\"\(cap.savedPath)\"")
+
+        let waitLimit = Date().addingTimeInterval(4.0)
+        while Date() < waitLimit {
+            let (lStill, rStill) = commandKeysDown()
+            if !lStill && !rStill {
+                break
+            }
+            usleep(20_000)
+        }
+        usleep(60_000)
+
+        if sendToNewAntigravityChat(cfg: cfg) {
+            print("PASTED: Opened new Antigravity chat and attached screenshot.")
+        }
+    }
+}
+
+func handleEvent(type: CGEventType, event: CGEvent) {
+    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+        if let tap = eventTapRef {
+            CGEvent.tapEnable(tap: tap, enable: true)
+        }
+        return
+    }
+
+    if type == .keyDown {
+        if state == .holding {
+            pendingTrigger?.cancel()
+            pendingTrigger = nil
+            state = .waitRelease
+        }
+        return
+    }
+
+    guard type == .flagsChanged else { return }
+
+    let rawFlags = event.flags.rawValue
+    let lCmd = ((rawFlags & kNX_DeviceLCmdMask) != 0) || CGEventSource.keyState(.hidSystemState, key: kVK_LeftCommand)
+    let rCmd = ((rawFlags & kNX_DeviceRCmdMask) != 0) || CGEventSource.keyState(.hidSystemState, key: kVK_RightCommand)
+    let forbidden: CGEventFlags = [.maskAlternate, .maskControl, .maskShift]
+    let disqualified = !event.flags.intersection(forbidden).isEmpty
 
     switch state {
     case .idle:
-        if lOpt && rOpt {
-            if hasDisqualifyingModifiers() {
+        if lCmd && rCmd {
+            if disqualified {
                 state = .waitRelease
-            } else {
-                state = .holding(Date())
+                return
             }
-        }
-
-    case .holding(let start):
-        if !(lOpt && rOpt) {
-            state = .idle
-            continue
-        }
-        if hasDisqualifyingModifiers() {
-            state = .waitRelease
-            continue
-        }
-
-        let cfg = loadConfig()
-        let elapsedMs = Int(Date().timeIntervalSince(start) * 1000.0)
-        if elapsedMs >= cfg.holdMs {
-            let cap = captureScreen(cfg: cfg)
-            if cap.ok {
-                if cfg.playSound {
-                    NSSound(named: NSSound.Name("Tink"))?.play()
-                }
-                print("CAPTURED: app=\"\(cap.ownerName)\" file=\"\(cap.savedPath)\"")
-
-                let waitLimit = Date().addingTimeInterval(4.0)
-                while Date() < waitLimit {
-                    if !isKeyDown(kVK_LeftOption) && !isKeyDown(kVK_RightOption) {
-                        break
-                    }
-                    usleep(20_000)
-                }
-                usleep(60_000)
-
-                if sendToNewAntigravityChat(cfg: cfg) {
-                    print("PASTED: Opened new Antigravity chat and attached screenshot.")
+            let cfg = loadConfig()
+            state = .holding
+            let item = DispatchWorkItem {
+                guard state == .holding else { return }
+                let (lNow, rNow) = commandKeysDown()
+                if lNow && rNow && !hasDisqualifyingModifiers() {
+                    state = .waitRelease
+                    pendingTrigger = nil
+                    triggerCaptureAndPaste(cfg: cfg)
+                } else {
+                    state = (lNow || rNow) ? .waitRelease : .idle
+                    pendingTrigger = nil
                 }
             }
-            state = .waitRelease
+            pendingTrigger = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(cfg.holdMs), execute: item)
+        }
+
+    case .holding:
+        if !(lCmd && rCmd) || disqualified {
+            pendingTrigger?.cancel()
+            pendingTrigger = nil
+            state = (!lCmd && !rCmd) ? .idle : .waitRelease
         }
 
     case .waitRelease:
-        if !lOpt && !rOpt {
-            usleep(120_000)
+        if !lCmd && !rCmd {
             state = .idle
         }
     }
 }
+
+let eventMask = (CGEventMask(1) << CGEventType.flagsChanged.rawValue)
+    | (CGEventMask(1) << CGEventType.keyDown.rawValue)
+
+guard let tap = CGEvent.tapCreate(
+    tap: .cgSessionEventTap,
+    place: .headInsertEventTap,
+    options: .listenOnly,
+    eventsOfInterest: eventMask,
+    callback: { _, type, event, _ in
+        handleEvent(type: type, event: event)
+        return Unmanaged.passUnretained(event)
+    },
+    userInfo: nil
+) else {
+    fputs("Failed to create CGEventTap; grant Accessibility & Input Monitoring permissions to Antigravity.\n", stderr)
+    exit(1)
+}
+
+eventTapRef = tap
+let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+CGEvent.tapEnable(tap: tap, enable: true)
+
+print("READY: macOS Left-Command + Right-Command event-tap active. (ax=\(AXIsProcessTrusted()), listen=\(CGPreflightListenEventAccess()), screen=\(CGPreflightScreenCaptureAccess()))")
+
+CFRunLoopRun()

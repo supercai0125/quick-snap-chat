@@ -1,6 +1,6 @@
 {
   "display_name": "Quick Snap Hotkey Daemon",
-  "description": "Listens for holding both Alt (Windows) or both Option (macOS) keys, captures the active window, and pastes the screenshot into a new Antigravity conversation.",
+  "description": "Listens for holding both Alt (Windows) or both Command (macOS) keys, captures the active window, and pastes the screenshot into a new Antigravity conversation.",
   "command": "node",
   "args": ["daemon.mjs"],
   "restart_policy": "always"

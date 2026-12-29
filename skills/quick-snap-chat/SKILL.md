@@ -1,11 +1,11 @@
 ---
 name: quick-snap-chat
-description: Capture the active window or screen, read recent dual-Alt/Option hotkey screenshots, adjust Quick Snap Chat hotkey configuration (hold duration, active-window vs full-monitor capture, sound), or check daemon status.
+description: Capture the active window or screen, read recent dual-Alt/Command hotkey screenshots, adjust Quick Snap Chat hotkey configuration (hold duration, active-window vs full-monitor capture, sound), or check daemon status.
 ---
 
 # Quick Snap Chat Skill
 
-This skill accompanies the **Quick Snap Chat** (`quick-snap-chat`) plugin, which runs a background sidecar (`quick-snap-chat/hotkey_daemon`) that listens for holding both **Left Alt + Right Alt** (Windows) or **Left Option + Right Option** (macOS) to capture the active window, open a new Antigravity chat, and paste the screenshot into the message composer.
+This skill accompanies the **Quick Snap Chat** (`quick-snap-chat`) plugin, which runs a background sidecar (`quick-snap-chat/hotkey_daemon`) that listens for holding both **Left Alt + Right Alt** (Windows) or **Left Command + Right Command** (macOS) to capture the active window, open a new Antigravity chat, and paste the screenshot into the message composer.
 
 ## Paths
 
@@ -52,7 +52,7 @@ Edit `~/.gemini/antigravity/sidecar_data/quick-snap-chat/hotkey_daemon/data/conf
 }
 ```
 
-- `holdMs` (`number`, min `120`, default `350`): How many milliseconds both `Alt` / `Option` keys must be held simultaneously to trigger capture.
+- `holdMs` (`number`, min `20`, default `60`): How many milliseconds both `Alt` / `Command` keys must be held simultaneously to trigger capture.
 - `captureMode` (`"active_window"` | `"monitor"`): Capture the active foreground window (DWM border-trimmed, DPI-aware) or the entire monitor under the cursor.
 - `pasteDelayMs` (`number`, default `260`): Delay after `Ctrl+N` / `Cmd+N` before pasting the screenshot into the new conversation's composer. Increase to `400`–`500` on slower machines if paste fires before the new chat composer mounts.
 - `playSound` (`boolean`, default `true`): Play a subtle system chime as soon as the screenshot is captured so the user knows they can release the keys.

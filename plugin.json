@@ -3,7 +3,7 @@
   "name": "quick-snap-chat",
   "displayName": "Quick Snap Chat",
   "version": "1.0.0",
-  "description": "Hold both Alt (Windows) or both Option (macOS) keys to capture the active window, open a new chat, and attach the screenshot.",
+  "description": "Hold both Alt (Windows) or both Command (macOS) keys to capture the active window, open a new chat, and attach the screenshot.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "supercai0125",

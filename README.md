@@ -4,11 +4,11 @@
   <img src="assets/logo.svg" width="88" height="88" alt="Quick Snap Chat Logo" />
 </p>
 
-**Codex-style Dual-Alt / Dual-Option Instant Window Capture → New Chat Upload Plugin for Google Antigravity App.**
+**Codex-style Dual-Alt / Dual-Command Instant Window Capture → New Chat Upload Plugin for Google Antigravity App.**
 
-Press both **Left `Alt` + Right `Alt`** (Windows) or **Left `Option` + Right `Option`** (macOS) simultaneously to instantly capture your active window, bring **Antigravity App** to the front, create a brand-new conversation, and attach the screenshot directly into the chat input box—ready for you to type your prompt.
+Press both **Left `Alt` + Right `Alt`** (Windows) or **Left `Command` + Right `Command`** (macOS) simultaneously to instantly capture your active window, bring **Antigravity App** to the front, create a brand-new conversation, and attach the screenshot directly into the chat input box—ready for you to type your prompt.
 
-参考 Codex 桌面端的双 `Option` 键交互，为 **Google Antigravity App** 打造的全局快捷截图 + 自动新建对话并上传图片插件（支持 **Windows** 与 **macOS** 双平台）。
+参考 Codex 桌面端的双键快捷交互，为 **Google Antigravity App** 打造的全局快捷截图 + 自动新建对话并上传图片插件（支持 **Windows** 与 **macOS** 双平台）。
 
 ---
 
@@ -59,7 +59,7 @@ If a user asks you to install this repository (`quick-snap-chat`) for **Google A
 
 - **双键齐按即截（防误触设计）**
   - **Windows**：基于原生纯 C# `WH_KEYBOARD_LL` 底层全局键盘钩子 + 独立 STA 消息循环，同时按下 **左 `Alt` + 右 `Alt`**（默认 `60ms` 触发，轻点双键或按住双键均支持），同时兼容 `AltGr` 合成键码与机械键盘 Mac 模式（双 `Win` 键），并自动注入 `vkE8` 掩码防止松开 `Alt` 时激活窗口菜单栏。
-  - **macOS**：首次启动自动通过 `swiftc -O` 编译为原生低延迟二进制，监听 **左 `Option` + 右 `Option`**。
+  - **macOS**：首次启动自动通过 `swiftc -O` 编译为原生低延迟二进制，基于事件驱动的 `CGEventTap` + `CFRunLoop`（空闲 0% CPU）监听 **左 `Command` + 右 `Command`**，并兼容 macOS 14+ 可靠唤醒 Antigravity 窗口。
 - **高分屏无边框活动窗口截图**
   - **Windows**：开启 `Per-Monitor DPI Awareness V2`（完美支持 4K / 125% / 150% / 200% 缩放），通过 `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` 剔除 Win10/11 透明阴影边框；最大化窗口自动裁剪至当前显示器边界不串屏；桌面空白处自动回退至鼠标所在显示器全屏。
   - **macOS**：精准识别前台应用顶层 `CGWindowID` 并执行无阴影窗口截图。
@@ -92,7 +92,7 @@ If a user asks you to install this repository (`quick-snap-chat`) for **Google A
 
 | 字段 | 默认值 | 说明 |
 | :--- | :--- | :--- |
-| `holdMs` | `60` | 同时按下左右 `Alt` / `Option` 的触发毫秒数（设大如 `350` 可改为长按触发） |
+| `holdMs` | `60` | 同时按下左右 `Alt` / `Command` 的触发毫秒数（设大如 `350` 可改为长按触发） |
 | `captureMode` | `"active_window"` | `"active_window"` 截取当前活动窗口；`"monitor"` 截取鼠标所在显示器全屏 |
 | `pasteDelayMs` | `260` | 新建对话后等待输入框挂载再粘贴图片的延迟毫秒数 |
 | `playSound` | `true` | 截图完成瞬间播放提示音 |
