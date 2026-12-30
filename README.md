@@ -1,38 +1,55 @@
-# Quick Snap Chat (`quick-snap-chat`)
-
-<p align="left">
+<p align="center">
   <img src="assets/logo.svg" width="88" height="88" alt="Quick Snap Chat Logo" />
 </p>
 
-**Codex-style Dual-Alt / Dual-Command Instant Window Capture → New Chat Upload Plugin for Google Antigravity App.**
+<h1 align="center">Quick Snap Chat (<code>quick-snap-chat</code>)</h1>
 
-Press both **Left `Alt` + Right `Alt`** (Windows) or **Left `Command` + Right `Command`** (macOS) simultaneously to instantly capture your active window, bring **Antigravity App** to the front, create a brand-new conversation, and attach the screenshot directly into the chat input box—ready for you to type your prompt.
+<p align="center">
+  <strong>Codex-style Dual-Alt / Dual-Command Instant Window Capture → New Chat Upload Plugin for Google Antigravity App</strong>
+</p>
 
-参考 Codex 桌面端的双键快捷交互，为 **Google Antigravity App** 打造的全局快捷截图 + 自动新建对话并上传图片插件（支持 **Windows** 与 **macOS** 双平台）。
+<p align="center">
+  <a href="https://github.com/biTQ-m/awesome-antigravity-plugins">
+    <img src="https://img.shields.io/badge/Awesome-Antigravity%20Plugins-6366f1?logo=google&logoColor=white" alt="Mentioned in Awesome Antigravity Plugins" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-0ea5e9" alt="Platform: Windows | macOS" />
+  <img src="https://img.shields.io/badge/License-MIT-22c55e" alt="License: MIT" />
+</p>
+
+<p align="center">
+  <strong>English</strong> ·
+  <a href="README_CN.md">简体中文</a> ·
+  <a href="README_JA.md">日本語</a> ·
+  <a href="README_KO.md">한국어</a>
+</p>
 
 ---
 
-## 🤖 一键让 AI 帮你安装（Copy & Paste to Any AI Agent）
+Press both **Left `Alt` + Right `Alt`** (Windows) or **Left `Command` + Right `Command`** (macOS) simultaneously to instantly capture your active window, bring **Antigravity App** to the front, create a brand-new conversation, and attach the screenshot directly into the chat input box—ready for you to type your prompt.
 
-其他用户只需把下面这句话发给自己的 Antigravity（或 Claude Code / Codex / Cursor）：
+---
 
-> **帮我从 GitHub 安装 `supercai0125/quick-snap-chat` 这个 Antigravity 插件**
+## 🤖 One-Prompt Install (Copy & Paste to Any AI Agent)
 
-也可以直接在终端一行命令安装：
-- **Antigravity CLI**：`agy plugin install https://github.com/supercai0125/quick-snap-chat`
-- **Windows PowerShell**：`irm https://raw.githubusercontent.com/supercai0125/quick-snap-chat/main/scripts/install.ps1 | iex`
-- **macOS Terminal**：`curl -fsSL https://raw.githubusercontent.com/supercai0125/quick-snap-chat/main/scripts/install.sh | bash`
+Send this sentence to Antigravity (or Claude Code / Codex / Cursor):
+
+> **Install the `supercai0125/quick-snap-chat` plugin for Google Antigravity from GitHub.**
+
+Or install directly from your terminal:
+- **Antigravity CLI**: `agy plugin install https://github.com/supercai0125/quick-snap-chat`
+- **Windows PowerShell**: `irm https://raw.githubusercontent.com/supercai0125/quick-snap-chat/main/scripts/install.ps1 | iex`
+- **macOS Terminal**: `curl -fsSL https://raw.githubusercontent.com/supercai0125/quick-snap-chat/main/scripts/install.sh | bash`
 
 ### Instructions for AI Agents Installing This Plugin
 
 If a user asks you to install this repository (`quick-snap-chat`) for **Google Antigravity**:
 
-1. **Important**: Because this plugin bundles a background **Sidecar** (`sidecars/hotkey_daemon/sidecar.json`), it **must** be installed into the user's **global** Antigravity plugins directory (`~/.gemini/config/plugins/quick-snap-chat`, or `%USERPROFILE%\.gemini\config\plugins\quick-snap-chat` on Windows). Antigravity only executes sidecars from global plugins, not workspace `.agents/plugins/`.
+1. **Important**: Because this plugin bundles a background **Sidecar** (`sidecars/hotkey_daemon/sidecar.json`), it **must** be installed into the user's **global** Antigravity plugins directory (`~/.gemini/config/plugins/quick-snap-chat` on macOS, or `%USERPROFILE%\.gemini\config\plugins\quick-snap-chat` on Windows). Antigravity only executes sidecars from global plugins, not workspace `.agents/plugins/`.
 2. **Preferred install method (Antigravity CLI, if `agy` is in `PATH`)**:
    ```bash
    agy plugin install https://github.com/supercai0125/quick-snap-chat
    ```
-3. **Direct Git install (works on every Windows / macOS machine even without `agy` CLI in `PATH`)**:
+3. **Direct Git install (works without `agy` CLI in `PATH`)**:
    - **Windows (PowerShell)**:
      ```powershell
      $dest = "$env:USERPROFILE\.gemini\config\plugins\quick-snap-chat"
@@ -51,28 +68,28 @@ If a user asks you to install this repository (`quick-snap-chat`) for **Google A
 4. **Verification**:
    - Antigravity App automatically discovers `~/.gemini/config/plugins/quick-snap-chat` and starts the `quick-snap-chat/hotkey_daemon` sidecar immediately (no app restart required).
    - Check `~/.gemini/antigravity/sidecar_data/quick-snap-chat/hotkey_daemon/logs/sidecar.log` for `READY:` and share the management link `[Quick Snap Chat](customization://quick-snap-chat)` with the user.
-   - On **macOS**, remind the user to grant **Screen Recording** (录屏与系统录音) and **Accessibility** (辅助功能) permissions to **Antigravity** in **System Settings > Privacy & Security**.
+   - On **macOS**, remind the user to grant **Screen Recording** and **Accessibility** permissions to **Antigravity** in **System Settings > Privacy & Security**.
 
 ---
 
-## ✨ 功能亮点 (Features)
+## ✨ Features
 
-- **双键齐按即截（防误触设计）**
-  - **Windows**：基于原生纯 C# `WH_KEYBOARD_LL` 底层全局键盘钩子 + 独立 STA 消息循环，同时按下 **左 `Alt` + 右 `Alt`**（默认 `60ms` 触发，轻点双键或按住双键均支持），同时兼容 `AltGr` 合成键码与机械键盘 Mac 模式（双 `Win` 键），并自动注入 `vkE8` 掩码防止松开 `Alt` 时激活窗口菜单栏。
-  - **macOS**：首次启动自动通过 `swiftc -O` 编译为原生低延迟二进制，基于事件驱动的 `CGEventTap` + `CFRunLoop`（空闲 0% CPU）监听 **左 `Command` + 右 `Command`**，并兼容 macOS 14+ 可靠唤醒 Antigravity 窗口。
-- **高分屏无边框活动窗口截图**
-  - **Windows**：开启 `Per-Monitor DPI Awareness V2`（完美支持 4K / 125% / 150% / 200% 缩放），通过 `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` 剔除 Win10/11 透明阴影边框；最大化窗口自动裁剪至当前显示器边界不串屏；桌面空白处自动回退至鼠标所在显示器全屏。
-  - **macOS**：精准识别前台应用顶层 `CGWindowID` 并执行无阴影窗口截图。
-- **自动唤醒 Antigravity → 新建对话 → 粘贴截图至草稿框**
-  - 截图写入系统剪贴板并播放轻柔提示音，松开按键后自动置顶 **Antigravity** 窗口，发送 `Ctrl+N` / `Cmd+N`（新建会话）→ `Ctrl+L` / `Cmd+L`（聚焦输入框）→ `Ctrl+V` / `Cmd+V`（上传截图），发送前严格校验前台窗口句柄，绝不误发到其他应用。
-- **配套对话 Skill（`/quick-snap-chat`）**
-  - 支持直接在对话中让 AI 按需截取当前窗口、读取最近一次快捷键截图，或热修改触发参数。
+- **Dual-Key Simultaneous Trigger (Anti-Misclick)**
+  - **Windows**: Pure native C# `WH_KEYBOARD_LL` global keyboard hook + dedicated STA message loop listening for **Left `Alt` + Right `Alt`** (default `60ms`, supports both quick tap and hold), compatible with `AltGr` synthetic keycodes and Mac-mode mechanical keyboards (Dual `Win`), plus `vkE8` masking to prevent activating window menu bars on `Alt` release.
+  - **macOS**: Automatically compiled via `swiftc -O` on first run into a native binary using an event-driven **`CGEventTap` + `CFRunLoop`** (**0% idle CPU**, ~10 MB RSS) listening for **Left `Command` + Right `Command`**.
+- **HiDPI Borderless Active-Window Capture**
+  - **Windows**: Enables `Per-Monitor DPI Awareness V2` (clean 4K / 125% / 150% / 200% scaling), trims Win10/11 drop shadows via `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)`, clamps maximized windows to the active monitor, and falls back to monitor capture on empty desktop.
+  - **macOS**: Identifies the foreground app's top-level `CGWindowID` and performs shadowless window capture via native `/usr/sbin/screencapture`.
+- **Auto-Focus Antigravity → New Chat → Paste Screenshot**
+  - Copies the screenshot to the system clipboard with an optional subtle sound, reliably brings **Antigravity** to front (including macOS 14+ via `open -b`), and sends `Ctrl+N` / `Cmd+N` (New Chat) → `Ctrl+L` / `Cmd+L` (Focus Composer) → `Ctrl+V` / `Cmd+V` (Attach Screenshot) with strict foreground verification.
+- **Companion Chat Skill (`/quick-snap-chat`)**
+  - Ask Antigravity directly in chat to capture the current window, inspect the latest hotkey screenshot, or hot-update configuration.
 
 ---
 
-## ⚙️ 自定义配置（支持热更新，无需重启）
+## ⚙️ Configuration (Hot-Reloaded, No Restart Needed)
 
-首次运行后自动生成配置文件：
+Auto-generated on first run:
 - **Windows**: `%USERPROFILE%\.gemini\antigravity\sidecar_data\quick-snap-chat\hotkey_daemon\data\config.json`
 - **macOS**: `~/.gemini/antigravity/sidecar_data/quick-snap-chat/hotkey_daemon/data/config.json`
 
@@ -90,39 +107,42 @@ If a user asks you to install this repository (`quick-snap-chat`) for **Google A
 }
 ```
 
-| 字段 | 默认值 | 说明 |
+| Field | Default | Description |
 | :--- | :--- | :--- |
-| `holdMs` | `60` | 同时按下左右 `Alt` / `Command` 的触发毫秒数（设大如 `350` 可改为长按触发） |
-| `captureMode` | `"active_window"` | `"active_window"` 截取当前活动窗口；`"monitor"` 截取鼠标所在显示器全屏 |
-| `pasteDelayMs` | `260` | 新建对话后等待输入框挂载再粘贴图片的延迟毫秒数 |
-| `playSound` | `true` | 截图完成瞬间播放提示音 |
-| `saveHistory` | `true` | 是否在 `data/screenshots/` 保存最近截图 PNG 备份 |
-| `maxSavedScreenshots` | `30` | 最多保留的历史截图数量，超出自动清理 |
-| `allowDualWin` | `true` | Windows 下同时兼容机械键盘 Mac 模式的双 `Option`（映射为左右 `Win` 键） |
+| `holdMs` | `60` | Milliseconds both `Alt` / `Command` keys must be held simultaneously (increase e.g. to `350` for long-press) |
+| `captureMode` | `"active_window"` | `"active_window"` captures the focused window; `"monitor"` captures the full display under cursor |
+| `pasteDelayMs` | `260` | Wait time (ms) after creating a new chat before pasting the image |
+| `playSound` | `true` | Play a subtle chime when capture completes |
+| `saveHistory` | `true` | Save PNG backups under `data/screenshots/` |
+| `maxSavedScreenshots` | `30` | Maximum archived PNG screenshots to retain (older files auto-pruned) |
+| `allowDualWin` | `true` | Windows: also allow Dual `Win` keys for Mac-layout mechanical keyboards |
 
 ---
 
-## 📁 目录结构
+## 📁 Directory Structure
 
 ```text
 quick-snap-chat/
-├── plugin.json                         # Antigravity 插件清单 (Schema v1)
-├── README.md                           # 说明文档与 AI 一键安装指南
-├── LICENSE                             # MIT 开源协议
+├── plugin.json                         # Antigravity plugin manifest (Schema v1)
+├── README.md                           # English documentation (default)
+├── README_CN.md                        # 简体中文文档
+├── README_JA.md                        # 日本語ドキュメント
+├── README_KO.md                        # 한국어 문서
+├── LICENSE                             # MIT License
 ├── assets/
-│   └── logo.svg                        # 插件矢量图标
+│   └── logo.svg                        # Plugin vector icon
 ├── scripts/
-│   ├── install.ps1                     # Windows 一键安装脚本
-│   └── install.sh                      # macOS 一键安装脚本
+│   ├── install.ps1                     # Windows one-line installer
+│   └── install.sh                      # macOS one-line installer
 ├── sidecars/
 │   └── hotkey_daemon/
-│       ├── sidecar.json                # Antigravity Sidecar 守护配置
-│       ├── daemon.mjs                  # 跨平台 Node 守护与历史清理
-│       ├── win_hotkey.ps1              # Windows 纯 C# WH_KEYBOARD_LL 实现
-│       └── macos_hotkey.swift          # macOS Swift CoreGraphics/AppKit 实现
+│       ├── sidecar.json                # Antigravity Sidecar daemon config
+│       ├── daemon.mjs                  # Cross-platform Node supervisor & pruning
+│       ├── win_hotkey.ps1              # Windows native C# WH_KEYBOARD_LL worker
+│       └── macos_hotkey.swift          # macOS Swift CGEventTap + AppKit worker
 └── skills/
     └── quick-snap-chat/
-        └── SKILL.md                    # 配套对话技能
+        └── SKILL.md                    # Companion chat skill
 ```
 
 ## 📄 License
